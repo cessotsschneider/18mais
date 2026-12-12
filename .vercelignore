@@ -1,0 +1,7 @@
+.env*
+.kilo
+projeto.md
+tests
+README.md
+.next
+node_modules
