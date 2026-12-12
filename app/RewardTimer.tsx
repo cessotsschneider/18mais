@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {Bell,Pause,Play,ArrowRight} from 'lucide-react'
-import {remaining} from './rules'
+import {remaining,REWARD_MS} from './rules'
 
 function chime(audio:AudioContext){
  for(const [i,hz] of [523,659,784].entries()){
@@ -19,7 +19,7 @@ function chime(audio:AudioContext){
 }
 
 export default function RewardTimer({next,exit,swap,changeLevel,level}:{next:()=>void,exit:()=>void,swap?:()=>void,changeLevel:()=>void,level:string}){
- const [left,setLeft]=useState(120000)
+ const [left,setLeft]=useState<number>(REWARD_MS)
  const [running,run]=useState(false)
  const [silent,warn]=useState(false)
  const deadline=useRef(0)
@@ -68,14 +68,14 @@ export default function RewardTimer({next,exit,swap,changeLevel,level}:{next:()=
  }
  return <div className="timer">
   <div role="timer">{time}</div>
-  <progress aria-label="Tempo restante" value={left} max={120000}/>
+  <progress aria-label="Tempo restante" value={left} max={REWARD_MS}/>
   {left>0?<>
    {!running&&<><p>Comecem quando os dois quiserem. Deixem a tela ativa e o volume ligado.</p>
     <button onClick={()=>enableSound(true)}><Bell/> Testar som</button></>}
    {silent&&<p role="alert">Som indisponível. Acompanhem o relógio na tela.</p>}
-   <button className="cta" onClick={toggle}>{running?<><Pause/> Pausar</>:<><Play/> {left===120000?'Iniciar':'Retomar'}</>}</button>
+   <button className="cta" onClick={toggle}>{running?<><Pause/> Pausar</>:<><Play/> {left===REWARD_MS?'Iniciar':'Retomar'}</>}</button>
    {!running&&swap&&<button onClick={swap}>Trocar recompensa</button>}
-   <button onClick={()=>{deadline.current=0;run(false);setLeft(0)}}>{left===120000&&!running?'Recusar sem penalidade':'Parar agora'}</button>
+   <button onClick={()=>{deadline.current=0;run(false);setLeft(0)}}>{left===REWARD_MS&&!running?'Recusar sem penalidade':'Parar agora'}</button>
   </>:<>
    <p role="status">Que tal contar ao outro o que mais gostou?</p>
    <button className="cta" onClick={next}>Mais uma rodada · {level} <ArrowRight/></button>

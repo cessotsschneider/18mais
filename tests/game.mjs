@@ -25,12 +25,13 @@ test('next short round avoids the previous general questions',()=>{
  const next=deal(bank,extra,0,3,first).flat()
  assert.equal(new Set([...first,...next]).size,12)
 })
-test('two minutes, pause, resume and delayed wakeup',()=>{
- const deadline=121000
- assert.equal(remaining(deadline,1000),120000)
+test('90 seconds, pause, resume and delayed wakeup',()=>{
+ const deadline=91000
+ assert.equal(remaining(deadline,0),90000)
+ assert.equal(remaining(deadline,1000),90000)
  const paused=remaining(deadline,31000)
- assert.equal(paused,90000)
- assert.equal(remaining(50000+paused,139000),1000)
- assert.equal(remaining(50000+paused,140000),0)
+ assert.equal(paused,60000)
+ assert.equal(remaining(50000+paused,109000),1000)
+ assert.equal(remaining(50000+paused,110000),0)
  assert.equal(remaining(50000+paused,200000),0)
 })

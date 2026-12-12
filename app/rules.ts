@@ -1,5 +1,6 @@
+export const REWARD_MS = 90_000
 export function remaining(deadline:number,now:number){
- return Math.max(0,Math.min(120000,deadline-now))
+ return Math.max(0,Math.min(REWARD_MS,deadline-now))
 }
 export function eligible(prizes:string[][],level:number,excluded:string[],custom:string){
  const extras=custom.split('\n').map(x=>x.trim()).filter(Boolean)
