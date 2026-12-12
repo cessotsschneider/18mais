@@ -21,6 +21,7 @@ export async function access(){
  try {
   const {data,error}=await config.client.auth.getUser(token)
   if(!error && permitted(config.users,data.user)) return 'game'
- } catch {}
- return 'login'
+  if(error && (!error.status || error.status>=500)) return 'offline'
+ } catch { return 'offline' }
+ return 'expired'
 }
