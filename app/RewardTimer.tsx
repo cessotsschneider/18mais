@@ -18,7 +18,7 @@ function chime(audio:AudioContext){
  }
 }
 
-export default function RewardTimer({next,exit,swap}:{next:()=>void,exit:()=>void,swap?:()=>void}){
+export default function RewardTimer({next,exit,swap,changeLevel,level}:{next:()=>void,exit:()=>void,swap?:()=>void,changeLevel:()=>void,level:string}){
  const [left,setLeft]=useState(120000)
  const [running,run]=useState(false)
  const [silent,warn]=useState(false)
@@ -78,7 +78,8 @@ export default function RewardTimer({next,exit,swap}:{next:()=>void,exit:()=>voi
    <button onClick={()=>{deadline.current=0;run(false);setLeft(0)}}>{left===120000&&!running?'Recusar sem penalidade':'Parar agora'}</button>
   </>:<>
    <p role="status">Que tal contar ao outro o que mais gostou?</p>
-   <button className="cta" onClick={next}>Mais uma rodada <ArrowRight/></button>
+   <button className="cta" onClick={next}>Mais uma rodada · {level} <ArrowRight/></button>
+   <button className="option" onClick={changeLevel}>Mudar nível</button>
   </>}
   <button onClick={exit}>Encerrar partida</button>
  </div>
