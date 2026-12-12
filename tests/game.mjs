@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {bank,extra,prizes} from '../app/game.ts'
-import {deal,score,eligible} from '../app/rules.ts'
+import {deal,score,eligible,remaining} from '../app/rules.ts'
 test('unique cards per player',()=>{
  for(let l=0;l<5;l++)for(const n of [3,5,10])for(const hand of deal(bank,extra,l,n))assert.equal(new Set(hand).size,n)
 })
@@ -14,7 +14,23 @@ test('only approved rewards in each level',()=>{
   assert.deepEqual(eligible(prizes,level,list,''),[])
  }
 })
-test('both hands receive themed questions',()=>{
- const light=new Set(deal(bank,extra,0,10)[0])
- for(let l=1;l<5;l++)for(const hand of deal(bank,extra,l,3))assert.ok(hand.every(q=>!light.has(q)))
+test('both hands mix themes and general questions',()=>{
+ for(let l=1;l<5;l++)for(const n of [3,5,10])for(const hand of deal(bank,extra,l,n)){
+  assert.ok(hand.some(q=>bank.includes(q)))
+  assert.ok(hand.some(q=>extra[l].includes(q)))
+ }
+})
+test('next short round avoids the previous general questions',()=>{
+ const first=deal(bank,extra,0,3).flat()
+ const next=deal(bank,extra,0,3,first).flat()
+ assert.equal(new Set([...first,...next]).size,12)
+})
+test('two minutes, pause, resume and delayed wakeup',()=>{
+ const deadline=121000
+ assert.equal(remaining(deadline,1000),120000)
+ const paused=remaining(deadline,31000)
+ assert.equal(paused,90000)
+ assert.equal(remaining(50000+paused,139000),1000)
+ assert.equal(remaining(50000+paused,140000),0)
+ assert.equal(remaining(50000+paused,200000),0)
 })

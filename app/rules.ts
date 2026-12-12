@@ -1,3 +1,6 @@
+export function remaining(deadline:number,now:number){
+ return Math.max(0,Math.min(120000,deadline-now))
+}
 export function eligible(prizes:string[][],level:number,excluded:string[],custom:string){
  const extras=custom.split('\n').map(x=>x.trim()).filter(Boolean)
  return [...new Set([...prizes[level],...extras])].filter(x=>!excluded.includes(x))
@@ -10,11 +13,17 @@ export function shuffle<T>(items:T[]){
  }
  return a
 }
-export function deal(bank:string[][],extra:string[][][],level:number,n:number){
+export function deal(bank:string[][],extra:string[][][],level:number,n:number,previous:string[][]=[]){
  const pool=extra[level]
+ const seen=new Set(previous)
+ function draw(cards:string[][],count:number){
+  const chosen=shuffle(cards).sort((a,b)=>Number(seen.has(a))-Number(seen.has(b))).slice(0,count)
+  chosen.forEach(q=>seen.add(q))
+  return chosen
+ }
  function hand(){
-  const themes=shuffle(pool).slice(0,n)
-  return shuffle([...themes,...shuffle(bank).slice(0,n-themes.length)])
+  const themes=draw(pool,Math.floor(n/2))
+  return shuffle([...themes,...draw(bank,n-themes.length)])
  }
  return [hand(),hand()]
 }

@@ -1,6 +1,7 @@
 'use client'
 import {useState} from 'react'
-import {Heart,ArrowRight,LockKeyhole,Gift,Shuffle,Stars,UsersRound} from 'lucide-react'
+import {Heart,ArrowRight,LockKeyhole,Gift,Stars,UsersRound} from 'lucide-react'
+import RewardTimer from './RewardTimer'
 import {deal,eligible,score,shuffle} from './rules'
 import {logout} from './session'
 
@@ -11,7 +12,16 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  const [custom,C]=useState('')
  const [excluded,exclude]=useState<string[]>([])
  const opts=eligible(prizes,level,excluded,custom)
- function reset(){clear();R([]);C('');exclude([]);show('home')}
+ function reset(){clear();setPrevious([]);R([]);C('');exclude([]);show('home')}
+ const [previous,setPrevious]=useState<string[][]>([])
+ function startRound(){
+  const rest=rewards.slice(1)
+  if(rest.length) R(rest)
+  else R(shuffle(opts).sort((a,b)=>Number(a===rewards[0])-Number(b===rewards[0])))
+  D(deal(bank,extra,level,n,previous))
+  A([[],[],[],[]])
+  show('pass')
+ }
  const [deck,D]=useState<string[][][]>([])
  const [answers,A]=useState<number[][]>([])
  const [turn,T]=useState(0)
@@ -25,7 +35,7 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  function answer(v:number){
   const next=answers.map((row,i)=>i===turn?[...row,v]:row)
   if(k+1===n&&turn===3){
-   P(score(next));clear();show('end');return
+   setPrevious(deck.flat());P(score(next));clear();show('end');return
   }
   A(next)
   if(k+1===n){T(turn+1);show('pass')}
@@ -42,7 +52,7 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  </section>:<section key={screen} className="box">
  {screen==='setup'&&<form onSubmit={e=>{
  e.preventDefault()
- R(shuffle(opts));D(deal(bank,extra,level,n));A([[],[],[],[]]);show('pass')
+ startRound()
  }}>
  <h2>Quem vai jogar?</h2>
  <div className="row">{names.map((name,i)=><input key={i} required maxLength={20} placeholder={'Apelido '+(i+1)} aria-label={'Apelido '+(i+1)} value={name} onChange={e=>setNames(names.map((x,j)=>i===j?e.target.value:x))}/>)}</div>
@@ -68,8 +78,7 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  {screen==='end'&&<><Stars/><h2>{winner}</h2>{names.map((x,i)=><p key={i}>{x} · {points[i]} de {n} acertos</p>)}
  <button className="cta" onClick={()=>show('gift')}><Gift/> Sortear recompensa</button><button onClick={reset}>Encerrar sem prêmio</button></>}
  {screen==='gift'&&<><Gift/><small>{points[0]===points[1]?'Prêmio compartilhado':'Para quem venceu'}</small><p key={rewards[0]} style={{fontSize:24,color:"white"}}>{rewards[0]}</p>{points[0]===points[1]&&<p>Compartilhem a recompensa alternando os papéis.</p>}<p>Só vale se os dois quiserem agora.</p>
- {rewards.length>1&&<button onClick={()=>R(rewards.slice(1))}><Shuffle/> Trocar</button>}
- <button className="cta" onClick={reset}>Concluir</button><button onClick={reset}>Recusar sem penalidade</button></>}
+ <RewardTimer key={rewards[0]} next={startRound} exit={reset} swap={rewards.length>1?()=>R(rewards.slice(1)):undefined}/></>}
  </section>}
  <footer><UsersRound size={17}/> Um aparelho · Dois jogadores · 18+</footer>
  </main>

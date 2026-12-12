@@ -38,6 +38,16 @@ export const prizes = [
  ]
 ]
 export const bank = [
+ ['Qual poder eu escolheria por um dia?','Voar','Parar o tempo','Falar com animais'],
+ ['Se eu abrisse um negócio amanhã, qual seria?','Livraria','Cafeteria','Pousada'],
+ ['Que lugar eu exploraria primeiro?','Fundo do mar','Espaço','Ruínas antigas'],
+ ['O que eu faria num apagão?','Contaria histórias','Olharia as estrelas','Iria dormir'],
+ ['Que aula eu faria por diversão?','Cerâmica','Fotografia','Bateria'],
+ ['Qual cheiro me leva à infância?','Chuva na terra','Bolo no forno','Protetor solar'],
+ ['Que programa eu apresentaria?','Viagens','Entrevistas','Competição culinária'],
+ ['Qual desafio eu toparia?','Cantar em público','Acampar na mata','Aprender a surfar'],
+ ['Se eu pudesse voltar no tempo, o que faria?','Rever uma pessoa','Repetir uma viagem','Mudar uma escolha'],
+ ['Qual invenção facilitaria minha vida?','Robô que cozinha','Teletransporte','Tradutor universal'],
  ['Onde eu passaria uma tarde livre?','Na praia','Em casa','Na serra'],
  ['O que eu pediria para dividir?','Pizza','Sushi','Hambúrguer'],
  ['Qual seria meu domingo perfeito?','Dormir até tarde','Passear cedo','Almoçar em família'],
