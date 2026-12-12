@@ -2,7 +2,7 @@
 import {useState} from 'react'
 import {Heart,ArrowRight,LockKeyhole,Gift,Stars,UsersRound} from 'lucide-react'
 import RewardTimer from './RewardTimer'
-import {deal,eligible,score,shuffle} from './rules'
+import {deal,eligible,score,selectLevel,rewardOrder} from './rules'
 import {logout} from './session'
 
 export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:string[][],bank:string[][],extra:string[][][]}){
@@ -22,6 +22,13 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  const [custom,C]=changing?[draftCustom,editCustom] as const:[savedCustom,saveCustom] as const
  const [excluded,exclude]=changing?[draftExcluded,editExcluded] as const:[savedExcluded,saveExcluded] as const
  const options=eligible(prizes,selected,excluded,custom)
+ const [recent,remember]=useState<string[]>([])
+ function reveal(list:string[]){
+  const item=list[0]
+  if(prizes[level].includes(item))remember(history=>[...history.filter(x=>x!==item),item])
+  R(list)
+  show('gift')
+ }
  function changeLevel(from:'end'|'finished'){
   setReturnTo(from)
   setDraftLevel(level)
@@ -34,7 +41,7 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
   saveCustom(custom)
   saveExcluded(excluded)
   if(rest.length) R(rest)
-  else R(shuffle(options).sort((a,b)=>Number(a===rewards[0])-Number(b===rewards[0])))
+  else R(rewardOrder(options,recent))
   L(selected)
   D(deal(bank,extra,selected,n,previous))
   A([[],[],[],[]])
@@ -86,7 +93,13 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  <p>Recompensas · {options.length} no sorteio</p>
  <details key={selected} open={changing}><summary>Escolher o que vale hoje</summary>
  <p>Desmarquem tudo que um de vocês não quiser. Para usar só as suas ideias, desmarquem todas e escrevam abaixo.</p>
+ <div className="row">
+  <button type="button" onClick={()=>exclude(selectLevel(prizes[selected],excluded,true))}>Marcar todas</button>
+  <button type="button" onClick={()=>exclude(selectLevel(prizes[selected],excluded,false))}>Desmarcar todas</button>
+ </div>
+ <div className="catalog">
  {prizes[selected].map(item=><label className="check" key={item}><input type="checkbox" checked={!excluded.includes(item)} onChange={()=>exclude(excluded.includes(item)?excluded.filter(x=>x!==item):[...excluded,item])}/>{item}</label>)}
+ </div>
  <label>Ideias de vocês (opcional)<textarea autoComplete="off" spellCheck={false} placeholder="Uma por linha" value={custom} onChange={e=>C(e.target.value)}/></label>
  </details>
  {!options.length&&<p>Escolham pelo menos uma recompensa.</p>}
@@ -104,10 +117,10 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  <h2>{q[0]}</h2>{q.slice(1).map((x,i)=><button className="option" key={i} onClick={()=>answer(i)}>{x}</button>)}
  <button onClick={()=>answer(-1)}>Pular pergunta</button></div>}
  {screen==='end'&&<><Stars/><h2>{winner}</h2>{names.map((x,i)=><p key={i}>{x} · {points[i]} de {n} acertos</p>)}
- <button className="cta" onClick={()=>show('gift')}><Gift/> Sortear recompensa</button><button onClick={()=>changeLevel('end')}>Pular prêmio e mudar nível</button><button onClick={reset}>Encerrar sem prêmio</button></>}
+ <button className="cta" onClick={()=>reveal(rewards)}><Gift/> Sortear recompensa</button><button onClick={()=>changeLevel('end')}>Pular prêmio e mudar nível</button><button onClick={reset}>Encerrar sem prêmio</button></>}
  {screen==='finished'&&<><h2>Mais uma rodada?</h2><button className="cta" onClick={startRound}>Continuar · {levels[level]}</button><button onClick={()=>changeLevel('finished')}>Mudar nível</button><button onClick={reset}>Encerrar partida</button></>}
  {screen==='gift'&&<><Gift/><small>{points[0]===points[1]?'Prêmio compartilhado':'Para quem venceu'}</small><p key={rewards[0]} style={{fontSize:24,color:"white"}}>{rewards[0]}</p>{points[0]===points[1]&&<p>Compartilhem a recompensa alternando os papéis.</p>}<p>Só vale se os dois quiserem agora.</p>
- <RewardTimer key={rewards[0]} level={levels[level]} changeLevel={()=>changeLevel('finished')} next={startRound} exit={reset} swap={rewards.length>1?()=>R(rewards.slice(1)):undefined}/></>}
+ <RewardTimer key={rewards[0]} level={levels[level]} changeLevel={()=>changeLevel('finished')} next={startRound} exit={reset} swap={rewards.length>1?()=>reveal(rewards.slice(1)):undefined}/></>}
  </section>}
  <footer><UsersRound size={17}/> Um aparelho · Dois jogadores · 18+</footer>
  </main>

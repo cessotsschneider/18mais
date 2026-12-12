@@ -1,3 +1,10 @@
+export function selectLevel(list:string[],excluded:string[],include:boolean){
+ const other=excluded.filter(x=>!list.includes(x))
+ return include?other:[...other,...list]
+}
+export function rewardOrder(options:string[],recent:string[]){
+ return shuffle(options).sort((a,b)=>recent.indexOf(a)-recent.indexOf(b))
+}
 export const REWARD_MS = 90_000
 export function remaining(deadline:number,now:number){
  return Math.max(0,Math.min(REWARD_MS,deadline-now))

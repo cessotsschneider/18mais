@@ -1,7 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {bank,extra,prizes} from '../app/game.ts'
-import {deal,score,eligible,remaining} from '../app/rules.ts'
+import {deal,score,eligible,remaining,selectLevel,rewardOrder} from '../app/rules.ts'
+test('260 distinct rewards across the five levels',()=>{
+ assert.deepEqual(prizes.map(list=>list.length),[30,40,50,60,80])
+ assert.equal(new Set(prizes.flat().map(x=>x.trim().toLowerCase())).size,260)
+})
+test('bulk selection preserves other levels and custom ideas',()=>{
+ const other=[prizes[0][0]]
+ const excluded=selectLevel(prizes[4],other,false)
+ assert.deepEqual(eligible(prizes,4,excluded,'ideia'),['ideia'])
+ assert.deepEqual(selectLevel(prizes[4],excluded,true),other)
+})
+test('unseen rewards first, followed by least recently shown',()=>{
+ const [a,b,c,d]=prizes[4]
+ assert.deepEqual(rewardOrder([a,b,c],[c,d,a]),[b,c,a])
+})
 test('unique cards per player',()=>{
  for(let l=0;l<5;l++)for(const n of [3,5,10])for(const hand of deal(bank,extra,l,n))assert.equal(new Set(hand).size,n)
 })
