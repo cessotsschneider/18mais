@@ -37,11 +37,7 @@ export const prizes = [
   'Prazer a dois. Deitem lado a lado e mostrem um ao outro como gostam de se tocar. Depois, troquem as mãos.'
  ]
 ]
-export function eligible(level:number,excluded:string[],custom:string){
- const extras=custom.split('\n').map(x=>x.trim()).filter(Boolean)
- return [...new Set([...prizes[level],...extras])].filter(x=>!excluded.includes(x))
-}
-const bank = [
+export const bank = [
  ['Onde eu passaria uma tarde livre?','Na praia','Em casa','Na serra'],
  ['O que eu pediria para dividir?','Pizza','Sushi','Hambúrguer'],
  ['Qual seria meu domingo perfeito?','Dormir até tarde','Passear cedo','Almoçar em família'],
@@ -53,7 +49,7 @@ const bank = [
  ['Que talento eu queria ter?','Cantar','Dançar','Cozinhar'],
  ['Qual bicho combina comigo?','Gato','Cachorro','Coruja']
 ]
-const extra = [
+export const extra = [
  [],
  [['O que mais me faz sentir amor?','Tempo juntos','Palavras','Gestos'],['Onde eu dançaria com você?','Na sala','Na chuva','Num salão'],['Que luz eu escolheria para um jantar?','Velas','Luar','Luzes da cidade']],
  [['Qual flerte me conquista?','Olhar demorado','Mensagem inesperada','Sussurro'],['Onde eu roubaria a cena num encontro?','Na pista','No karaokê','Na cozinha'],['Que convite me surpreenderia?','Viagem às cegas','Baile de máscaras','Encontro como desconhecidos']],
@@ -71,22 +67,3 @@ const extra = [
   ['Que detalhe prolonga meu prazer?','Uma pausa','Mudar o ritmo','Um olhar intenso']
  ]
 ]
-export function shuffle<T>(items:T[]){
- const a=items.slice()
- for(let i=a.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1))
-  ;[a[i],a[j]]=[a[j],a[i]]
- }
- return a
-}
-export function deal(level:number,n:number){
- const pool=extra[level]
- function hand(){
-  const themes=shuffle(pool).slice(0,n)
-  return shuffle([...themes,...shuffle(bank).slice(0,n-themes.length)])
- }
- return [hand(),hand()]
-}
-export function score(answers:number[][]){
- return [0,1].map(i=>answers[i+2].filter((v,k)=>v>=0&&v===answers[1-i][k]).length)
-}
