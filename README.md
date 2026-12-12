@@ -1,0 +1,14 @@
+# Entre Nós
+
+Primeira etapa privada para dois adultos no mesmo aparelho. Use Node 24 e execute `npm ci`, `npm test`, `npm run build` e `npm start`. Abra http://127.0.0.1:3000. Para desenvolver use `npm run dev` com o servidor de produção parado.
+
+A rota / alterna entre configuração, quatro turnos, resultado e prêmio. Em app/page.tsx ficam as telas, em app/game.ts as regras e o catálogo e em tests os testes. Cada pessoa responde e depois tenta acertar as respostas da outra. Pular vale zero. Os níveis 2 a 4 combinam cartas temáticas com o baralho leve. O quinto tem dez perguntas íntimas. Todos os níveis aceitam prêmios próprios e exclusões antes da partida. Trocar remove o prêmio da partida.
+
+A troca de turno depende da confiança entre os dois. Quem controla o navegador pode inspecionar a memória da página. Recarregar descarta a sessão. Os apelidos continuam no formulário até recarregar. As sugestões pessoais são descartadas ao mudar de nível ou voltar ao início. A declaração de idade é informal. Não exponha o servidor na internet.
+
+## Próximas etapas propostas
+
+1. Criar /entrar e /perfil com duas contas por convite no Supabase Auth. Vincular perfis a um casal por membros, com limite de dois. Restringir leituras por usuário e casal com RLS. Preferências privadas por perfil, revelando somente opções comuns. Permitir desvinculação e exclusão.
+2. Migrar o catálogo para PostgreSQL com níveis ligados a perguntas, alternativas e recompensas. Criar /admin para editar conteúdo sem acesso a respostas.
+3. Em /partida/[id], vincular cada partida ao casal e cada resposta temporária ao autor e à pergunta. Validar turnos e calcular pontos no servidor. Sincronizar apenas progresso via Realtime. Remover respostas ao terminar ou expirar. Testar isolamento, reconexão e envios duplicados antes do acesso remoto.
+4. Criar /historico com placares opcionais, conquistas e estatísticas. Adicionar roleta, instalação PWA e novos jogos gradualmente. Rever verificação etária, privacidade e termos de hospedagem antes de publicar. Sem vendas nesta fase.

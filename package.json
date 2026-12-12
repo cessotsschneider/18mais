@@ -1,0 +1,22 @@
+{
+  "name": "entre-nos",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start -H 127.0.0.1",
+    "test": "node --test tests/*.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "1.87.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "*",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  }
+}
