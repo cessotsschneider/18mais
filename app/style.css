@@ -4,3 +4,8 @@ button,input,select,textarea{background:#ffffff09;border:1px solid #ffffff24;bor
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}@media(max-width:720px){.hero{flex-direction:column;text-align:center;padding:14px 0}.art{width:224px;height:208px}article{width:100%}article>*{margin:16px auto!important;justify-content:center}h1{font-size:56px}header{padding:16px 0}small{letter-spacing:1px}article p{font-size:15px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .timer{text-align:center}.timer [role=timer]{font:normal clamp(54px,15vw,86px)/1.1 Georgia;font-variant-numeric:tabular-nums;color:#ffacba}.timer progress{display:block;margin:14px 0;height:7px}.timer .cta{margin:12px 0}.timer p{font-size:15px}.timer button{min-height:46px}
 .catalog{max-height:42svh;overflow:auto;margin:12px 0;border-block:1px solid #ffffff24;scrollbar-color:#b16683 transparent}.catalog .check{justify-content:flex-start;margin:0;padding:12px 6px}.catalog .check+.check{border-top:1px solid #ffffff12}.catalog input{flex:none;width:18px;height:18px}
+
+.review{margin:24px 0;text-align:left;overflow-wrap:anywhere}
+.review>div{border-top:1px solid #ffffff24;margin-top:14px;padding-top:14px}
+.review p{margin:6px 0}
+.review b{color:#ffadc0}

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {bank,extra,prizes} from '../app/game.ts'
-import {deal,score,eligible,remaining,selectLevel,rewardOrder} from '../app/rules.ts'
+import {deal,mistakes,score,eligible,remaining,selectLevel,rewardOrder} from '../app/rules.ts'
 test('160 unique prompts with three distinct choices',()=>{
  const questions=[...bank,...extra.flat()]
  assert.equal(bank.length,60)
@@ -67,4 +67,12 @@ test('90 seconds, pause, resume and delayed wakeup',()=>{
  assert.equal(remaining(50000+paused,109000),1000)
  assert.equal(remaining(50000+paused,110000),0)
  assert.equal(remaining(50000+paused,200000),0)
+})
+
+test('review pairs both guesses with the other hand and omits hits and skips',()=>{
+ const deck=[[['A','a','b']],[['B','c','d']]]
+ assert.deepEqual(mistakes(deck,[[0,1,-1,0],[1,0,1,-1],[0,0,-1,0],[1,1,0,-1]]),[
+  {player:0,target:1,question:'B',guess:'c',actual:'d'},
+  {player:1,target:0,question:'A',guess:'b',actual:'a'}
+ ])
 })

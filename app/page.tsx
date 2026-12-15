@@ -20,7 +20,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{erro?:s
   status==='expired'?'A sessão expirou ou foi recusada. Entre novamente.':
   sessao?'O navegador não enviou o cookie de sessão. Permita cookies para este site e tente novamente.':''
  return <main>
-  <header><strong><Heart fill="currentColor"/> Entre Nós</strong><small><LockKeyhole size={14}/> Privado</small></header>
+  <header><strong><Heart fill="currentColor"/> Entre Nós</strong><small><LockKeyhole size={14}/> 18+</small></header>
   <section className="box">
    <h2>Só nós <em>dois.</em></h2>
    {status==='setup'?<p>Acesso fechado até concluir a configuração do Supabase.</p>:
@@ -28,14 +28,12 @@ export default async function Page({searchParams}:{searchParams:Promise<{erro?:s
      <label>E-mail<input required type="email" name="email" autoComplete="username"/></label>
      <label>Senha<input required type="password" name="password" autoComplete="current-password"/></label>
      {!enviado&&alert&&<p role="alert">{alert}</p>}
-     {(await searchParams).enviado&&<p role="status">Se a conta for nova, confirme pelo link no e-mail. Depois volte aqui e entre.</p>}
+     {enviado&&<p role="status">Se a conta for nova, confirme pelo link no e-mail. Depois volte aqui e entre.</p>}
      <button className="cta" style={{marginTop:24}}>Entrar</button>
-     <details style={{marginTop:24}}><summary>Primeiro acesso</summary>
-      <p>Preencha acima o e-mail autorizado e escolha uma senha de pelo menos 10 caracteres. Confirme o cadastro pelo e-mail.</p>
-      <button name="mode" value="register">Criar minha conta</button>
-     </details>
+     <p>Primeiro acesso? Use uma senha de pelo menos 10 caracteres e confirme seu e-mail.</p>
+     <button name="mode" value="register">Criar conta grátis</button>
     </form>}
   </section>
-  <footer>Acesso exclusivo · 18+</footer>
+  <footer>Jogo para maiores de 18 anos</footer>
  </main>
 }

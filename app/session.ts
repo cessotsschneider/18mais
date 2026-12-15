@@ -8,7 +8,7 @@ export async function login(form:FormData){
  const config=configuration()
  const email=String(form.get('email')??'').trim().toLowerCase()
  const password=form.get('password')
- if(!config || !config.users.includes(email) || typeof password!=='string' || !password) redirect('/?erro=1')
+ if(!config || !email || typeof password!=='string' || !password) redirect('/?erro=1')
  if(form.get('mode')==='register'){
   if(password.length<10) redirect('/?erro=curta')
   const result=await config.client.auth.signUp({email,password}).catch(()=>null)
@@ -25,7 +25,7 @@ export async function login(form:FormData){
  if(error?.code==='email_not_confirmed') redirect('/?erro=confirmar')
  if(error?.code==='invalid_credentials') redirect('/?erro=credenciais')
  if(error?.status===429) redirect('/?erro=limite')
-  if(!error && data?.session && permitted(config.users,data.user)){
+  if(!error && data?.session && permitted(data.user)){
    const jar=await cookies()
    const request=await headers()
    jar.set(cookieName,data.session.access_token,{

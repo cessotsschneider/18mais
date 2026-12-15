@@ -38,3 +38,13 @@ export function deal(bank:string[][],extra:string[][][],level:number,n:number,pr
 export function score(answers:number[][]){
  return [0,1].map(i=>answers[i+2].filter((v,k)=>v>=0&&v===answers[1-i][k]).length)
 }
+
+export function mistakes(deck:string[][][],answers:number[][]){
+ return [0,1].flatMap(player=>answers[player+2].flatMap((guess,k)=>{
+  const target=1-player
+  const actual=answers[target][k]
+  if(guess<0 || actual<0 || guess===actual) return []
+  const [question,...choices]=deck[target][k]
+  return [{player,target,question,guess:choices[guess],actual:choices[actual]}]
+ }))
+}

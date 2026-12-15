@@ -2,7 +2,7 @@
 import {useState} from 'react'
 import {Heart,ArrowRight,LockKeyhole,Gift,Stars,UsersRound} from 'lucide-react'
 import RewardTimer from './RewardTimer'
-import {deal,eligible,score,selectLevel,rewardOrder} from './rules'
+import {deal,eligible,mistakes,score,selectLevel,rewardOrder} from './rules'
 import {logout} from './session'
 
 export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:string[][],bank:string[][],extra:string[][][]}){
@@ -13,7 +13,7 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  const [savedExcluded,saveExcluded]=useState<string[]>([])
  const [draftCustom,editCustom]=useState('')
  const [draftExcluded,editExcluded]=useState<string[]>([])
- function reset(){clear();setPrevious([]);R([]);C('');exclude([]);show('home')}
+ function reset(){setReview([]);clear();setPrevious([]);R([]);C('');exclude([]);show('home')}
  const [previous,setPrevious]=useState<string[][]>([])
  const [returnTo,setReturnTo]=useState<'end'|'finished'>('end')
  const [draftLevel,setDraftLevel]=useState(0)
@@ -26,6 +26,7 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  function reveal(list:string[]){
   const item=list[0]
   if(prizes[level].includes(item))remember(history=>[...history.filter(x=>x!==item),item])
+  setReview([])
   R(list)
   show('gift')
  }
@@ -44,12 +45,14 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
   else R(rewardOrder(options,recent))
   L(selected)
   D(deal(bank,extra,selected,n,previous))
+  setReview([])
   A([[],[],[],[]])
   show('pass')
  }
  const [deck,D]=useState<string[][][]>([])
  const [answers,A]=useState<number[][]>([])
  const [turn,T]=useState(0)
+ const [review,setReview]=useState<ReturnType<typeof mistakes>>([])
  const [points,P]=useState([0,0])
  const [rewards,R]=useState<string[]>([])
  const player=turn%2, target=turn<2?player:1-player
@@ -60,7 +63,7 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  function answer(v:number){
   const next=answers.map((row,i)=>i===turn?[...row,v]:row)
   if(k+1===n&&turn===3){
-   setPrevious(deck.flat());P(score(next));clear();show('end');return
+   setPrevious(deck.flat());P(score(next));setReview(mistakes(deck,next));clear();show('end');return
   }
   A(next)
   if(k+1===n){T(turn+1);show('pass')}
@@ -111,12 +114,20 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
 
  <button className="cta" disabled={names.some(x=>!x.trim())||names[0].trim()===names[1].trim()||!options.length}>{changing?'Começar nova rodada':'Começar'} <ArrowRight/></button>
  <button type="button" onClick={changing?()=>show(returnTo):reset}>Voltar</button></form>}
- {screen==='pass'&&<><LockKeyhole/><h2>Vez de {names[player]}</h2><p>Deixe só {names[player]} ver a tela. {turn<2?'Responda sobre você.':'Adivinhe as escolhas de '+names[target]+'.'}</p><button className="cta" onClick={()=>show('play')}>Estou a sós <ArrowRight/></button></>}
+ {screen==='pass'&&<><LockKeyhole/><h2>Vez de {names[player]}</h2><p>Deixe só {names[player]} ver a tela. {turn<2?'Responda sobre você.':'Adivinhe as escolhas de '+names[target]+'.'}</p>{turn===0&&<p>No final, vocês verão os palpites errados e as respostas certas. Perguntas puladas ficam de fora.</p>}<button className="cta" onClick={()=>show('play')}>Estou a sós <ArrowRight/></button></>}
  {screen==='play'&&q&&<div key={k}><small>Rodada {turn+1}/4 · Pergunta {k+1}/{n}</small><progress value={turn*n+k+1} max={4*n}/>
  <p>{names[player]}, {turn<2?'escolha sua resposta':'como '+names[target]+' respondeu?'}</p>
  <h2>{q[0]}</h2>{q.slice(1).map((x,i)=><button className="option" key={i} onClick={()=>answer(i)}>{x}</button>)}
  <button onClick={()=>answer(-1)}>Pular pergunta</button></div>}
  {screen==='end'&&<><Stars/><h2>{winner}</h2>{names.map((x,i)=><p key={i}>{x} · {points[i]} de {n} acertos</p>)}
+ {review.length>0&&<div className="review">
+  <small>Palpites que não bateram</small>
+  {review.map(({player,target,question,guess,actual},i)=><div key={i}>
+   <strong>{question}</strong>
+   <p>Palpite de {names[player]} · {guess}</p>
+   <p>Resposta de {names[target]} · <b>{actual}</b></p>
+  </div>)}
+ </div>}
  <button className="cta" onClick={()=>reveal(rewards)}><Gift/> Sortear recompensa</button><button onClick={()=>changeLevel('end')}>Pular prêmio e mudar nível</button><button onClick={reset}>Encerrar sem prêmio</button></>}
  {screen==='finished'&&<><h2>Mais uma rodada?</h2><button className="cta" onClick={startRound}>Continuar · {levels[level]}</button><button onClick={()=>changeLevel('finished')}>Mudar nível</button><button onClick={reset}>Encerrar partida</button></>}
  {screen==='gift'&&<><Gift/><small>{points[0]===points[1]?'Prêmio compartilhado':'Para quem venceu'}</small><p key={rewards[0]} style={{fontSize:24,color:"white"}}>{rewards[0]}</p>{points[0]===points[1]&&<p>Compartilhem a recompensa alternando os papéis.</p>}<p>Só vale se os dois quiserem agora.</p>
