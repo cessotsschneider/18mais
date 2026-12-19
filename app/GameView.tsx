@@ -58,7 +58,9 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  const player=turn%2, target=turn<2?player:1-player
  const k=answers[turn]?.length??0
  const q=deck[target]?.[k]
- const winner=points[0]===points[1]?'Empate!':names[Number(points[1]>points[0])]+' venceu!'
+ const draw=points[0]===points[1]
+ const winnerIndex=Number(points[1]>points[0])
+ const winner=draw?'Empate!':names[winnerIndex]+' venceu!'
  function clear(){A([]);D([]);T(0)}
  function answer(v:number){
   const next=answers.map((row,i)=>i===turn?[...row,v]:row)
@@ -130,7 +132,7 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  </div>}
  <button className="cta" onClick={()=>reveal(rewards)}><Gift/> Sortear recompensa</button><button onClick={()=>changeLevel('end')}>Pular prêmio e mudar nível</button><button onClick={reset}>Encerrar sem prêmio</button></>}
  {screen==='finished'&&<><h2>Mais uma rodada?</h2><button className="cta" onClick={startRound}>Continuar · {levels[level]}</button><button onClick={()=>changeLevel('finished')}>Mudar nível</button><button onClick={reset}>Encerrar partida</button></>}
- {screen==='gift'&&<><Gift/><small>{points[0]===points[1]?'Prêmio compartilhado':'Para quem venceu'}</small><p key={rewards[0]} style={{fontSize:24,color:"white"}}>{rewards[0]}</p>{points[0]===points[1]&&<p>Compartilhem a recompensa alternando os papéis.</p>}<p>Só vale se os dois quiserem agora.</p>
+ {screen==='gift'&&<><Gift/><small>{draw?'Prêmio compartilhado':'Prêmio de '+names[winnerIndex]}</small><p key={rewards[0]} style={{fontSize:24,color:"white"}}>{rewards[0]}</p><p>{draw?'Compartilhem a recompensa alternando os papéis.':names[1-winnerIndex]+' capricha na recompensa para '+names[winnerIndex]+'.'}</p><p>Só vale se os dois quiserem agora.</p>
  <RewardTimer key={rewards[0]} level={levels[level]} changeLevel={()=>changeLevel('finished')} next={startRound} exit={reset} swap={rewards.length>1?()=>reveal(rewards.slice(1)):undefined}/></>}
  </section>}
  <footer><UsersRound size={17}/> Um aparelho · Dois jogadores · 18+</footer>
