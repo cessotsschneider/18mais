@@ -24,8 +24,27 @@ export default function RewardTimer({next,exit,swap,changeLevel,level}:{next:()=
  const [silent,warn]=useState(false)
  const deadline=useRef(0)
  const sound=useRef<AudioContext|null>(null)
+ const wakeLock=useRef<WakeLockSentinel|null>(null)
  const seconds=Math.ceil(left/1000)
  const time=[Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':')
+
+ function notifyEnd(){
+  if(sound.current)chime(sound.current)
+  try{navigator.vibrate?.([200,100,200])}catch{}
+ }
+
+ async function keepAwake(active:boolean){
+  if(!active){
+   const current=wakeLock.current
+   wakeLock.current=null
+   try{await current?.release()}catch{}
+   return
+  }
+  if(wakeLock.current)return
+  try{
+   if('wakeLock' in navigator)wakeLock.current=await navigator.wakeLock.request('screen')
+  }catch{}
+ }
 
  function enableSound(test=false){
   try{
@@ -36,22 +55,24 @@ export default function RewardTimer({next,exit,swap,changeLevel,level}:{next:()=
    }).catch(()=>warn(true))
   }catch{warn(true)}
  }
- useEffect(()=>()=>{void sound.current?.close()},[])
+ useEffect(()=>()=>{void sound.current?.close();void keepAwake(false)},[])
  useEffect(()=>{
-  if(!running)return
+  if(!running){void keepAwake(false);return}
+  void keepAwake(true)
   function tick(){
+   if(document.visibilityState==='visible')void keepAwake(true)
    if(!deadline.current)return
    const ms=remaining(deadline.current,Date.now())
    setLeft(ms)
    if(!ms){
     deadline.current=0
     run(false)
-    if(sound.current)chime(sound.current)
+    notifyEnd()
    }
   }
   const interval=setInterval(tick,200)
   document.addEventListener('visibilitychange',tick)
-  return ()=>{clearInterval(interval);document.removeEventListener('visibilitychange',tick)}
+  return ()=>{clearInterval(interval);document.removeEventListener('visibilitychange',tick);void keepAwake(false)}
  },[running])
 
  function toggle(){
@@ -59,7 +80,7 @@ export default function RewardTimer({next,exit,swap,changeLevel,level}:{next:()=
    const ms=remaining(deadline.current,Date.now())
    deadline.current=0
    setLeft(ms)
-   if(!ms && sound.current)chime(sound.current)
+   if(!ms)notifyEnd()
   }else{
    enableSound()
    deadline.current=Date.now()+left

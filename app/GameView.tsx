@@ -1,11 +1,12 @@
 'use client'
-import {useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {Heart,ArrowRight,LockKeyhole,Gift,Stars,UsersRound} from 'lucide-react'
 import RewardTimer from './RewardTimer'
 import {deal,eligible,mistakes,score,selectLevel,rewardOrder} from './rules'
 import {logout} from './session'
 
 export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:string[][],bank:string[][],extra:string[][][]}){
+ const STORAGE_KEY='entre-nos:prefs'
  const [screen,show]=useState('home')
  const [names,setNames]=useState(['',''])
  const [level,L]=useState(0),[n,N]=useState(3)
@@ -13,7 +14,26 @@ export default function Game({levels,prizes,bank,extra}:{levels:string[],prizes:
  const [savedExcluded,saveExcluded]=useState<string[]>([])
  const [draftCustom,editCustom]=useState('')
  const [draftExcluded,editExcluded]=useState<string[]>([])
- function reset(){setReview([]);clear();setPrevious([]);R([]);C('');exclude([]);show('home')}
+ const hydrated=useRef(false)
+ useEffect(()=>{
+  try{
+   const raw=localStorage.getItem(STORAGE_KEY)
+   if(raw){
+    const data=JSON.parse(raw)
+    if(Array.isArray(data.names)&&data.names.length===2&&data.names.every((x:unknown)=>typeof x==='string'))setNames(data.names)
+    if(typeof data.savedCustom==='string')saveCustom(data.savedCustom)
+    if(Array.isArray(data.savedExcluded)&&data.savedExcluded.every((x:unknown)=>typeof x==='string'))saveExcluded(data.savedExcluded)
+   }
+  }catch{}
+  hydrated.current=true
+ },[])
+ useEffect(()=>{
+  if(!hydrated.current)return
+  try{
+   localStorage.setItem(STORAGE_KEY,JSON.stringify({names,savedCustom,savedExcluded}))
+  }catch{}
+ },[names,savedCustom,savedExcluded])
+ function reset(){setReview([]);clear();setPrevious([]);R([]);show('home')}
  const [previous,setPrevious]=useState<string[][]>([])
  const [returnTo,setReturnTo]=useState<'end'|'finished'>('end')
  const [draftLevel,setDraftLevel]=useState(0)
